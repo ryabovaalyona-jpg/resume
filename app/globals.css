@@ -1,0 +1,171 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  color-scheme: light;
+
+  /* Base surfaces */
+  --background: #f4f0e8;
+  --background-soft: #ebe5da;
+  --foreground: #10211f;
+
+  /* Glass surfaces */
+  --surface: rgba(255, 255, 255, 0.58);
+  --surface-strong: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.5);
+
+  /* Ink / text */
+  --ink: #10211f;
+  --ink-soft: #203632;
+  --muted: #6d7771;
+  --muted-2: #8a918c;
+
+  /* Brand */
+  --deep-teal: #163d3a;
+  --midnight: #0d2430;
+  --blue-gray: #7c98a3;
+
+  /* Accents */
+  --gold: #c6a05a;
+  --pale-gold: #e7d2a3;
+  --smoke: #dde2dc;
+
+  /* shadcn token mapping (kept for button.tsx etc.) */
+  --card: var(--surface-strong);
+  --card-foreground: var(--ink);
+  --popover: var(--surface-strong);
+  --popover-foreground: var(--ink);
+  --primary: var(--deep-teal);
+  --primary-foreground: #f4f0e8;
+  --secondary: var(--background-soft);
+  --secondary-foreground: var(--ink);
+  --muted-foreground: var(--muted);
+  --accent: var(--pale-gold);
+  --accent-foreground: var(--ink);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: rgba(16, 33, 31, 0.1);
+  --input: rgba(16, 33, 31, 0.12);
+  --ring: var(--gold);
+
+  --radius: 1rem;
+  --radius-card: 28px;
+  --radius-button: 999px;
+  --shadow-soft: 0 24px 80px rgba(13, 36, 48, 0.12);
+  --shadow-card: 0 18px 55px rgba(13, 36, 48, 0.1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-background-soft: var(--background-soft);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-glass-border: var(--glass-border);
+
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-muted-2: var(--muted-2);
+
+  --color-deep-teal: var(--deep-teal);
+  --color-midnight: var(--midnight);
+  --color-blue-gray: var(--blue-gray);
+
+  --color-gold: var(--gold);
+  --color-pale-gold: var(--pale-gold);
+  --color-smoke: var(--smoke);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, 'Times New Roman', serif;
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--background);
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    background-image:
+      radial-gradient(circle at 8% -2%, rgba(22, 61, 58, 0.18), transparent 34%),
+      radial-gradient(circle at 88% 8%, rgba(198, 160, 90, 0.16), transparent 30%),
+      radial-gradient(circle at 50% 78%, rgba(124, 152, 163, 0.16), transparent 40%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: rgba(198, 160, 90, 0.35);
+    color: var(--ink);
+  }
+}
+
+@layer components {
+  .glass-card {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.72),
+      rgba(255, 255, 255, 0.38)
+    );
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+  }
+
+  .glass-panel {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.55),
+      rgba(255, 255, 255, 0.28)
+    );
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .text-pretty {
+    text-wrap: pretty;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
