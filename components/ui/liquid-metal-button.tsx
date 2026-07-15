@@ -1,6 +1,7 @@
 'use client'
 
 import { liquidMetalFragmentShader, ShaderMount } from '@paper-design/shaders'
+import { Sparkles } from 'lucide-react'
 import type React from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
@@ -8,19 +9,21 @@ interface LiquidMetalButtonProps {
   label?: string
   href?: string
   onClick?: () => void
-  /** Optional explicit width in px. Falls back to a width computed from the label. */
-  width?: number
   target?: string
   ariaLabel?: string
+  /** Optional explicit width in px. Falls back to a width computed from the label. */
+  width?: number
+  viewMode?: 'text' | 'icon'
 }
 
 export function LiquidMetalButton({
   label = 'Get Started',
   href,
   onClick,
-  width,
   target,
   ariaLabel,
+  width,
+  viewMode = 'text',
 }: LiquidMetalButtonProps) {
   const [isHovered, setIsHovered] = useState(false)
   const [isPressed, setIsPressed] = useState(false)
@@ -30,28 +33,38 @@ export function LiquidMetalButton({
   const shaderRef = useRef<HTMLDivElement>(null)
   // biome-ignore lint/suspicious/noExplicitAny: External library without types
   const shaderMount = useRef<any>(null)
-  const rootRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
   const rippleId = useRef(0)
 
   const dimensions = useMemo(() => {
-    const computed = width ?? Math.max(150, label.length * 10 + 56)
+    if (viewMode === 'icon') {
+      return {
+        width: 46,
+        height: 52,
+        innerWidth: 42,
+        innerHeight: 48,
+        shaderWidth: 46,
+        shaderHeight: 52,
+      }
+    }
+    const w = width ?? Math.max(150, label.length * 10 + 56)
     return {
-      width: computed,
+      width: w,
       height: 52,
-      innerWidth: computed - 4,
+      innerWidth: w - 4,
       innerHeight: 48,
-      shaderWidth: computed,
+      shaderWidth: w,
       shaderHeight: 52,
     }
-  }, [width, label])
+  }, [viewMode, width, label])
 
   useEffect(() => {
-    const styleId = 'shader-canvas-style-liquid'
+    const styleId = 'shader-canvas-style-exploded'
     if (!document.getElementById(styleId)) {
       const style = document.createElement('style')
       style.id = styleId
       style.textContent = `
-        .shader-container-liquid canvas {
+        .shader-container-exploded canvas {
           width: 100% !important;
           height: 100% !important;
           display: block !important;
@@ -60,42 +73,53 @@ export function LiquidMetalButton({
           left: 0 !important;
           border-radius: 100px !important;
         }
-        @keyframes liquid-ripple {
-          0% { transform: translate(-50%, -50%) scale(0); opacity: 0.6; }
-          100% { transform: translate(-50%, -50%) scale(4); opacity: 0; }
+        @keyframes ripple-animation {
+          0% {
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0.6;
+          }
+          100% {
+            transform: translate(-50%, -50%) scale(4);
+            opacity: 0;
+          }
         }
       `
       document.head.appendChild(style)
     }
 
-    if (shaderRef.current) {
-      if (shaderMount.current?.destroy) {
-        shaderMount.current.destroy()
-      }
+    const loadShader = async () => {
       try {
-        shaderMount.current = new ShaderMount(
-          shaderRef.current,
-          liquidMetalFragmentShader,
-          {
-            u_repetition: 4,
-            u_softness: 0.5,
-            u_shiftRed: 0.3,
-            u_shiftBlue: 0.3,
-            u_distortion: 0,
-            u_contour: 0,
-            u_angle: 45,
-            u_scale: 8,
-            u_shape: 1,
-            u_offsetX: 0.1,
-            u_offsetY: -0.1,
-          },
-          undefined,
-          0.6,
-        )
+        if (shaderRef.current) {
+          if (shaderMount.current?.destroy) {
+            shaderMount.current.destroy()
+          }
+
+          shaderMount.current = new ShaderMount(
+            shaderRef.current,
+            liquidMetalFragmentShader,
+            {
+              u_repetition: 4,
+              u_softness: 0.5,
+              u_shiftRed: 0.3,
+              u_shiftBlue: 0.3,
+              u_distortion: 0,
+              u_contour: 0,
+              u_angle: 45,
+              u_scale: 8,
+              u_shape: 1,
+              u_offsetX: 0.1,
+              u_offsetY: -0.1,
+            },
+            undefined,
+            0.6,
+          )
+        }
       } catch (error) {
-        console.error('[v0] Failed to load shader:', error)
+        console.error('Failed to load shader:', error)
       }
     }
+
+    loadShader()
 
     return () => {
       if (shaderMount.current?.destroy) {
@@ -116,19 +140,24 @@ export function LiquidMetalButton({
     shaderMount.current?.setSpeed?.(0.6)
   }
 
-  const handleClick = (e: React.MouseEvent<HTMLElement>) => {
+  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (shaderMount.current?.setSpeed) {
       shaderMount.current.setSpeed(2.4)
       setTimeout(() => {
-        shaderMount.current?.setSpeed?.(isHovered ? 1 : 0.6)
+        if (isHovered) {
+          shaderMount.current?.setSpeed?.(1)
+        } else {
+          shaderMount.current?.setSpeed?.(0.6)
+        }
       }, 300)
     }
 
-    if (rootRef.current) {
-      const rect = rootRef.current.getBoundingClientRect()
+    if (buttonRef.current) {
+      const rect = buttonRef.current.getBoundingClientRect()
       const x = e.clientX - rect.left
       const y = e.clientY - rect.top
       const ripple = { x, y, id: rippleId.current++ }
+
       setRipples((prev) => [...prev, ripple])
       setTimeout(() => {
         setRipples((prev) => prev.filter((r) => r.id !== ripple.id))
@@ -136,65 +165,35 @@ export function LiquidMetalButton({
     }
 
     onClick?.()
-  }
 
-  const interactionProps = {
-    onClick: handleClick,
-    onMouseEnter: handleMouseEnter,
-    onMouseLeave: handleMouseLeave,
-    onMouseDown: () => setIsPressed(true),
-    onMouseUp: () => setIsPressed(false),
-    'aria-label': ariaLabel ?? label,
-    style: {
-      position: 'absolute' as const,
-      top: 0,
-      left: 0,
-      width: `${dimensions.width}px`,
-      height: `${dimensions.height}px`,
-      background: 'transparent',
-      border: 'none',
-      cursor: 'pointer',
-      outline: 'none',
-      zIndex: 40,
-      overflow: 'hidden' as const,
-      borderRadius: '100px',
-    },
+    if (href) {
+      if (target === '_blank') {
+        window.open(href, '_blank', 'noopener,noreferrer')
+      } else {
+        window.location.href = href
+      }
+    }
   }
-
-  const overlay = (
-    <>
-      {ripples.map((ripple) => (
-        <span
-          key={ripple.id}
-          style={{
-            position: 'absolute',
-            left: `${ripple.x}px`,
-            top: `${ripple.y}px`,
-            width: '20px',
-            height: '20px',
-            borderRadius: '50%',
-            background:
-              'radial-gradient(circle, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 70%)',
-            pointerEvents: 'none',
-            animation: 'liquid-ripple 0.6s ease-out',
-          }}
-        />
-      ))}
-    </>
-  )
 
   return (
-    <div className="relative inline-block" ref={rootRef}>
-      <div style={{ perspective: '1000px', perspectiveOrigin: '50% 50%' }}>
+    <div className="relative inline-block">
+      <div
+        style={{
+          perspective: '1000px',
+          perspectiveOrigin: '50% 50%',
+        }}
+      >
         <div
           style={{
             position: 'relative',
             width: `${dimensions.width}px`,
             height: `${dimensions.height}px`,
             transformStyle: 'preserve-3d',
+            transition:
+              'all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.4s ease, height 0.4s ease',
+            transform: 'none',
           }}
         >
-          {/* Label layer */}
           <div
             style={{
               position: 'absolute',
@@ -205,26 +204,44 @@ export function LiquidMetalButton({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              gap: '6px',
+              transformStyle: 'preserve-3d',
+              transition:
+                'all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.4s ease, height 0.4s ease, gap 0.4s ease',
               transform: 'translateZ(20px)',
               zIndex: 30,
               pointerEvents: 'none',
             }}
           >
-            <span
-              style={{
-                fontSize: '15px',
-                color: '#ede6d6',
-                fontWeight: 500,
-                letterSpacing: '0.01em',
-                textShadow: '0px 1px 3px rgba(0,0,0,0.6)',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {label}
-            </span>
+            {viewMode === 'icon' && (
+              <Sparkles
+                size={16}
+                style={{
+                  color: '#ede6d6',
+                  filter: 'drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.5))',
+                  transition: 'all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                  transform: 'scale(1)',
+                }}
+              />
+            )}
+            {viewMode === 'text' && (
+              <span
+                style={{
+                  fontSize: '15px',
+                  color: '#ede6d6',
+                  fontWeight: 500,
+                  letterSpacing: '0.01em',
+                  textShadow: '0px 1px 3px rgba(0, 0, 0, 0.45)',
+                  transition: 'all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                  transform: 'scale(1)',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {label}
+              </span>
+            )}
           </div>
 
-          {/* Base pill */}
           <div
             style={{
               position: 'absolute',
@@ -232,9 +249,12 @@ export function LiquidMetalButton({
               left: 0,
               width: `${dimensions.width}px`,
               height: `${dimensions.height}px`,
+              transformStyle: 'preserve-3d',
+              transition:
+                'all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.4s ease, height 0.4s ease',
               transform: `translateZ(10px) ${isPressed ? 'translateY(1px) scale(0.98)' : 'translateY(0) scale(1)'}`,
               zIndex: 20,
-              transition: 'transform 0.15s cubic-bezier(0.4, 0, 0.2, 1)',
+              pointerEvents: 'none',
             }}
           >
             <div
@@ -243,13 +263,16 @@ export function LiquidMetalButton({
                 height: `${dimensions.innerHeight}px`,
                 margin: '2px',
                 borderRadius: '100px',
-                background:
-                  'linear-gradient(180deg, #1b3d3a 0%, #0d2430 100%)',
+                background: 'linear-gradient(180deg, #1b3d3a 0%, #0d2430 100%)',
+                boxShadow: isPressed
+                  ? 'inset 0px 2px 4px rgba(0, 0, 0, 0.4), inset 0px 1px 2px rgba(0, 0, 0, 0.3)'
+                  : 'none',
+                transition:
+                  'all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.4s ease, height 0.4s ease, box-shadow 0.15s cubic-bezier(0.4, 0, 0.2, 1)',
               }}
             />
           </div>
 
-          {/* Shader layer */}
           <div
             style={{
               position: 'absolute',
@@ -257,9 +280,12 @@ export function LiquidMetalButton({
               left: 0,
               width: `${dimensions.width}px`,
               height: `${dimensions.height}px`,
+              transformStyle: 'preserve-3d',
+              transition:
+                'all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.4s ease, height 0.4s ease',
               transform: `translateZ(0px) ${isPressed ? 'translateY(1px) scale(0.98)' : 'translateY(0) scale(1)'}`,
               zIndex: 10,
-              transition: 'transform 0.15s cubic-bezier(0.4, 0, 0.2, 1)',
+              pointerEvents: 'none',
             }}
           >
             <div
@@ -268,16 +294,18 @@ export function LiquidMetalButton({
                 width: `${dimensions.width}px`,
                 borderRadius: '100px',
                 boxShadow: isPressed
-                  ? '0px 0px 0px 1px rgba(13,36,48,0.5), 0px 1px 2px 0px rgba(0,0,0,0.3)'
+                  ? '0px 0px 0px 1px rgba(13, 36, 48, 0.5), 0px 1px 2px 0px rgba(0, 0, 0, 0.3)'
                   : isHovered
-                    ? '0px 0px 0px 1px rgba(13,36,48,0.4), 0px 12px 24px -6px rgba(13,36,48,0.35)'
-                    : '0px 0px 0px 1px rgba(13,36,48,0.3), 0px 18px 40px -10px rgba(13,36,48,0.28)',
-                transition: 'box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                    ? '0px 0px 0px 1px rgba(13, 36, 48, 0.4), 0px 12px 24px -6px rgba(13, 36, 48, 0.35)'
+                    : '0px 0px 0px 1px rgba(13, 36, 48, 0.3), 0px 18px 40px -10px rgba(13, 36, 48, 0.28)',
+                transition:
+                  'all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.4s ease, height 0.4s ease, box-shadow 0.15s cubic-bezier(0.4, 0, 0.2, 1)',
+                background: 'rgb(0 0 0 / 0)',
               }}
             >
               <div
                 ref={shaderRef}
-                className="shader-container-liquid"
+                className="shader-container-exploded"
                 style={{
                   borderRadius: '100px',
                   overflow: 'hidden',
@@ -285,22 +313,59 @@ export function LiquidMetalButton({
                   width: `${dimensions.shaderWidth}px`,
                   maxWidth: `${dimensions.shaderWidth}px`,
                   height: `${dimensions.shaderHeight}px`,
-                  opacity: 0.85,
+                  opacity: 0.55,
+                  transition: 'width 0.4s ease, height 0.4s ease',
                 }}
               />
             </div>
           </div>
 
-          {/* Interactive surface */}
-          {href ? (
-            <a href={href} target={target} {...interactionProps}>
-              {overlay}
-            </a>
-          ) : (
-            <button type="button" {...interactionProps}>
-              {overlay}
-            </button>
-          )}
+          <button
+            ref={buttonRef}
+            type="button"
+            onClick={handleClick}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+            onMouseDown={() => setIsPressed(true)}
+            onMouseUp={() => setIsPressed(false)}
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: `${dimensions.width}px`,
+              height: `${dimensions.height}px`,
+              background: 'transparent',
+              border: 'none',
+              cursor: 'pointer',
+              outline: 'none',
+              zIndex: 40,
+              transformStyle: 'preserve-3d',
+              transform: 'translateZ(25px)',
+              transition:
+                'all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.4s ease, height 0.4s ease',
+              overflow: 'hidden',
+              borderRadius: '100px',
+            }}
+            aria-label={ariaLabel ?? label}
+          >
+            {ripples.map((ripple) => (
+              <span
+                key={ripple.id}
+                style={{
+                  position: 'absolute',
+                  left: `${ripple.x}px`,
+                  top: `${ripple.y}px`,
+                  width: '20px',
+                  height: '20px',
+                  borderRadius: '50%',
+                  background:
+                    'radial-gradient(circle, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 70%)',
+                  pointerEvents: 'none',
+                  animation: 'ripple-animation 0.6s ease-out',
+                }}
+              />
+            ))}
+          </button>
         </div>
       </div>
     </div>

@@ -82,8 +82,8 @@ export function Hero() {
             className="glass-card relative aspect-[4/5] w-full"
           >
             <Image
-              src="/images/portrait-placeholder.png"
-              alt="Портрет Alyona Frost"
+              src="/images/portrait.jpg"
+              alt="Портрет Алены Морозовой"
               fill
               priority
               sizes="(max-width: 1024px) 90vw, 40vw"
