@@ -46,6 +46,9 @@ function CaseCard({ item, index }: { item: WorkCase; index: number }) {
           <h3 className="mt-3 font-serif text-3xl font-medium text-ink md:text-4xl">
             {item.title}
           </h3>
+          {'role' in item && item.role ? (
+            <p className="mt-2 font-medium text-deep-teal">{item.role}</p>
+          ) : null}
           <p className="mt-4 text-pretty leading-relaxed text-ink-soft">
             {item.intro}
           </p>
@@ -101,19 +104,6 @@ function CaseCard({ item, index }: { item: WorkCase; index: number }) {
                           </li>
                         ))}
                       </ul>
-                    </div>
-                  ) : null}
-
-                  {'snapshots' in item && item.snapshots ? (
-                    <div className="space-y-4">
-                      {item.snapshots.map((s) => (
-                        <div key={s.title}>
-                          <p className="font-medium text-ink">{s.title}</p>
-                          <p className="mt-1 text-sm leading-relaxed text-muted">
-                            {s.text}
-                          </p>
-                        </div>
-                      ))}
                     </div>
                   ) : null}
 

@@ -13,7 +13,7 @@ export function RoleCards() {
       title={role.title}
       subtitle={role.subtitle}
     >
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2">
         {role.cards.map((card, i) => (
           <Reveal key={card.name} delay={i * 0.1}>
             <GlassCard className="flex h-full flex-col p-7">
