@@ -149,11 +149,11 @@ function CaseCard({ item, index }: { item: WorkCase; index: number }) {
   )
 }
 
-export function SelectedWork() {
+export function SelectedWork({ index = work.index }: { index?: string }) {
   return (
     <SectionShell
       id="work"
-      index={work.index}
+      index={index}
       title={work.title}
       subtitle={work.subtitle}
     >

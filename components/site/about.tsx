@@ -5,9 +5,9 @@ import { siteContent } from '@/data/content'
 
 const { about } = siteContent
 
-export function About() {
+export function About({ index = about.index }: { index?: string }) {
   return (
-    <SectionShell id="about" index={about.index} title={about.title}>
+    <SectionShell id="about" index={index} title={about.title}>
       <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr]">
         <Reveal className="space-y-5">
           {about.paragraphs.map((p, i) => (

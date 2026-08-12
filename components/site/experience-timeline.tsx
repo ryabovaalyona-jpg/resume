@@ -4,9 +4,13 @@ import { siteContent } from '@/data/content'
 
 const { experience } = siteContent
 
-export function ExperienceTimeline() {
+export function ExperienceTimeline({
+  index = experience.index,
+}: {
+  index?: string
+}) {
   return (
-    <SectionShell id="experience" index={experience.index} title={experience.title}>
+    <SectionShell id="experience" index={index} title={experience.title}>
       <div className="relative">
         <div
           className="absolute left-[7px] top-2 bottom-2 w-px bg-gradient-to-b from-gold/60 via-ink/15 to-transparent md:left-[calc(180px+7px)]"

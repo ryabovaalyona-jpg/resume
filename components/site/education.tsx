@@ -6,9 +6,9 @@ import { siteContent } from '@/data/content'
 
 const { education } = siteContent
 
-export function Education() {
+export function Education({ index = education.index }: { index?: string }) {
   return (
-    <SectionShell id="education" index={education.index} title={education.title}>
+    <SectionShell id="education" index={index} title={education.title}>
       <div className="grid gap-6 sm:grid-cols-2">
         {education.cards.map((card, i) => (
           <Reveal key={card.title} delay={i * 0.08}>
